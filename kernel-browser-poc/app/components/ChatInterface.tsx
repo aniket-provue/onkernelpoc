@@ -20,12 +20,12 @@ export default function ChatInterface({ onCommand }: { onCommand: (command: stri
   const [input, setInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [suggestions] = useState([
+    'Go to google.com and search for AI news',
+    'Go to YouTube and search for cooking tutorials',
+    'Search for latest tech news and take a screenshot',
     'Go to google.com',
-    'Search for "AI news"',
     'Take a screenshot',
-    'Click the first link',
-    'Scroll down',
-    'Extract all text from the page'
+    'Analyze this page'
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -61,12 +61,16 @@ export default function ChatInterface({ onCommand }: { onCommand: (command: stri
         type: 'assistant',
         content: data.response || 'Action completed successfully',
         timestamp: new Date(),
-        action: data.action
+        action: data.actions || data.action // Handle both single actions and sequences
       };
 
       setMessages(prev => [...prev, assistantMessage]);
       
-      if (data.action) {
+      // Handle both single actions and action sequences
+      if (data.actions) {
+        // For action sequences, we don't need to call onCommand since they're already executed
+        console.log(`✅ Action sequence completed: ${data.actions.length} actions`);
+      } else if (data.action) {
         onCommand(JSON.stringify(data.action));
       }
     } catch (error) {

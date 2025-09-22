@@ -8,7 +8,19 @@ const sessionManager = new SessionManager();
 
 export async function POST(request: NextRequest) {
   try {
-    const { action, sessionId } = await request.json();
+    // Better error handling for JSON parsing
+    let requestBody;
+    try {
+      requestBody = await request.json();
+    } catch (jsonError) {
+      console.error('❌ Failed to parse request JSON:', jsonError);
+      return NextResponse.json({
+        success: false,
+        error: 'Invalid JSON in request body'
+      }, { status: 400 });
+    }
+    
+    const { action, sessionId } = requestBody;
     
     // Initialize session manager
     await sessionManager.init();
